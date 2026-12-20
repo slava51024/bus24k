@@ -1,0 +1,39 @@
+name: Build MAZ206 Android APK
+on:
+  push:
+    branches:
+      - android-apk-build
+    paths:
+      - MAZ206-Android-4.1-Android-Studio-Project.zip
+      - .github/workflows/build-android-apk.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack Android project
+        run: |
+          test -f MAZ206-Android-4.1-Android-Studio-Project.zip
+          unzip -q MAZ206-Android-4.1-Android-Studio-Project.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build debug APK
+        working-directory: MAZ206-Android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MAZ206-Display-OS-4.1-APK
+          path: MAZ206-Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
